@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Интерактивная карточка товара</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f6;
+      color: #333;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      display: flex;
+      gap: 2rem;
+      max-width: 1000px;
+      margin: 0 auto;
+      align-items: flex-start;
+    }
+
+    /* Левая колонка - Форма */
+    .form-column {
+      flex: 1;
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .form-column h2 {
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-reset {
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      width: 100%;
+      margin-top: 0.5rem;
+      transition: background-color 0.2s;
+    }
+
+    .btn-reset:hover {
+      background-color: #5a6268;
+    }
+
+    /* Правая колонка - Карточка */
+    .preview-column {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .product-card {
+      width: 100%;
+      max-width: 350px;
+      padding: 1.5rem;
+      border-radius: 12px;
+      background-color: #ffffff;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+
+    .product-card:hover {
+      transform: scale(1.01);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    .product-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: #222;
+    }
+
+    .category {
+      color: #666;
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .price-block {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 0.8rem;
+    }
+
+    .old-price {
+      text-decoration: line-through;
+      color: #888;
+      font-size: 1rem;
+      display: none; /* Скрыта по умолчанию */
+    }
+
+    .final-price {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    .status {
+      font-weight: 500;
+      margin-bottom: 0.8rem;
+      font-size: 1rem;
+    }
+
+    .description {
+      background: rgba(255,255,255,0.4);
+      padding: 0.8rem;
+      border-radius: 6px;
+      margin-bottom: 0.8rem;
+      font-size: 0.95rem;
+      min-height: 60px;
+    }
+
+    .hot-badge {
+      display: none;
+      background: #ff4757;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 0.5rem;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Адаптивная верстка */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .preview-column {
+        order: -1; /* Карточка сверху на мобильных */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Левая колонка: Форма -->
+    <div class="form-column">
+      <h2>Настройки товара</h2>
+      <form id="productForm" autocomplete="off">
+        <div class="form-group">
+          <label for="productName">Название товара</label>
+          <input type="text" id="productName" placeholder="Введите название">
+        </div>
+
+        <div class="form-group">
+          <label for="category">Категория</label>
+          <select id="category">
+            <option value="Электроника">Электроника</option>
+            <option value="Одежда">Одежда</option>
+            <option value="Книги">Книги</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="price">Цена (₽)</label>
+          <input type="number" id="price" min="0" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label for="discount">Скидка (%)</label>
+          <input type="number" id="discount" min="0" max="100" placeholder="0">
+        </div>
+
+        <div class="form-group checkbox-group">
+          <input type="checkbox" id="inStock" checked>
+          <label for="inStock" style="margin-bottom:0">В наличии</label>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Описание товара</label>
+          <textarea id="description" placeholder="Краткое описание..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="bgColor">Цвет фона карточки</label>
+          <input type="color" id="bgColor" value="#ffffff" style="width: 100%; height: 40px; cursor: pointer;">
+        </div>
+
+        <button type="button" id="resetBtn" class="btn-reset">Сбросить</button>
+      </form>
+    </div>
+
+    <!-- Правая колонка: Превью -->
+    <div class="preview-column">
+      <div class="product-card" id="productCard">
+        <h3 id="previewName">Ноутбук</h3>
+        <span class="category" id="previewCategory">Электроника</span>
+        
+        <div class="price-block">
+          <span class="old-price" id="previewOldPrice"></span>
+          <span class="final-price" id="previewFinalPrice">0 ₽</span>
+        </div>
+
+        <div class="status" id="previewStatus" style="color: #28a745;">В наличии</div>
+        
+        <div class="description" id="previewDescription">Отличный товар</div>
+        
+        <div class="hot-badge" id="hotBadge">🔥 Горячая скидка</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Элементы формы
+    const form = document.getElementById('productForm');
+    const productName = document.getElementById('productName');
+    const category = document.getElementById('category');
+    const priceInput = document.getElementById('price');
+    const discountInput = document.getElementById('discount');
+    const inStock = document.getElementById('inStock');
+    const description = document.getElementById('description');
+    const bgColor = document.getElementById('bgColor');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Элементы превью
+    const previewName = document.getElementById('previewName');
+    const previewCategory = document.getElementById('previewCategory');
+    const previewOldPrice = document.getElementById('previewOldPrice');
+    const previewFinalPrice = document.getElementById('previewFinalPrice');
+    const previewStatus = document.getElementById('previewStatus');
+    const previewDescription = document.getElementById('previewDescription');
+    const productCard = document.getElementById('productCard');
+    const hotBadge = document.getElementById('hotBadge');
+
+    // Значения по умолчанию
+    const defaults = {
+      name: 'Ноутбук',
+      category: 'Электроника',
+      price: 50000,
+      discount: 0,
+      inStock: true,
+      description: 'Отличный товар',
+      color: '#ffffff'
+    };
+
+    // Функция обновления превью
+    function updatePreview() {
+      // Получаем и валидируем значения
+      let name = productName.value.trim() || defaults.name;
+      let cat = category.value;
+      let price = parseFloat(priceInput.value);
+      if (isNaN(price) || price < 0) price = 0;
+      
+      let discount = parseFloat(discountInput.value);
+      if (isNaN(discount)) discount = 0;
+      if (discount < 0) discount = 0;
+      if (discount > 100) discount = 100;
+
+      let hasStock = inStock.checked;
+      let desc = description.value.trim() || defaults.description;
+      let color = bgColor.value || defaults.color;
+
+      // Применяем цвет фона
+      productCard.style.backgroundColor = color;
+
+      // Обновляем текст
+      previewName.textContent = name;
+      previewCategory.textContent = cat;
+      previewDescription.textContent = desc;
+
+      // Расчет цены
+      let finalPrice = price * (1 - discount / 100);
+      if (discount > 0) {
+        previewOldPrice.textContent = `${price.toLocaleString('ru-RU')} ₽`;
+        previewOldPrice.style.display = 'inline';
+      } else {
+        previewOldPrice.style.display = 'none';
+      }
+      previewFinalPrice.textContent = `${finalPrice.toLocaleString('ru-RU')} ₽`;
+
+      // Статус наличия
+      previewStatus.textContent = hasStock ? 'В наличии' : 'Нет в наличии';
+      previewStatus.style.color = hasStock ? '#28a745' : '#dc3545';
+
+      // Бейдж горячей скидки
+      if (discount > 50) {
+        hotBadge.style.display = 'block';
+      } else {
+        hotBadge.style.display = 'none';
+      }
+    }
+
+    // Слушатели событий (input для текста/чисел/цвета, change для select/checkbox)
+    form.addEventListener('input', updatePreview);
+    form.addEventListener('change', updatePreview);
+
+    // Сброс формы
+    resetBtn.addEventListener('click', () => {
+      productName.value = defaults.name;
+      category.value = defaults.category;
+      priceInput.value = defaults.price;
+      discountInput.value = defaults.discount;
+      inStock.checked = defaults.inStock;
+      description.value = defaults.description;
+      bgColor.value = defaults.color;
+      updatePreview();
+    });
+
+    // Инициализация при загрузке
+    updatePreview();
+  </script>
+</body>
+</html>
